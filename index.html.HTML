@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HuronBet - La Velada del Baño</title>
+  <style>
+    #football-studio {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.cards {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin: 20px 0;
+}
+
+.card {
+  font-size: 60px;
+  padding: 20px;
+  border: 2px solid #333;
+  border-radius: 10px;
+  width: 100px;
+  height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: white;
+}
+    :root{
+      --primary:#d32f2f;
+      --primary-dark:#b71c1c;
+      --bg:#f4f4f4;
+      --card:#fff;
+      --muted:#af2828;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:#333}
+    header{background:var(--primary);color:#fff;padding:16px 20px;font-size:22px;font-weight:bold;text-align:center}
+    nav{display:flex;gap:18px;justify-content:center;background:#fff;padding:10px 20px;box-shadow:0 2px 5px rgba(0,0,0,.08)}
+    nav a{text-decoration:none;color:#333;font-weight:bold}
+    nav a:hover{color:var(--primary)}
+
+    .main-container{display:flex;gap:20px;max-width:1200px;margin:20px auto;padding:0 20px}
+    .eventos{flex:1}
+    .sidebar{width:360px;flex:0 0 360px;background:var(--card);border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:16px;height:fit-content}
+
+    .evento{background:var(--card);border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:16px;margin-bottom:14px}
+    .evento-header{font-weight:bold;color:var(--primary);margin-bottom:8px}
+    .equipos{display:flex;justify-content:space-between;font-size:18px;font-weight:bold;margin-bottom:12px}
+    .cuotas{display:flex;gap:10px}
+    .cuota{flex:1;background:#eee;padding:10px 12px;border-radius:8px;font-weight:bold;text-align:center;cursor:pointer;transition:.2s}
+    .cuota:hover{background:var(--primary);color:#fff}
+    .cuota.selected{background:#2e7d32;color:#fff}
+
+    .saldo{font-size:18px;margin-bottom:12px}
+    button{width:100%;padding:12px;background:var(--primary);color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;transition:.15s}
+    button:hover{background:var(--primary-dark)}
+    input{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:16px}
+
+    #cupon p{margin:6px 0;font-size:14px;background:#f9f9f9;padding:6px;border-radius:6px}
+    .meta{font-size:14px;color:var(--muted);margin:4px 0 10px}
+
+    #historial{margin-top:16px;font-size:14px;max-height:340px;overflow-y:auto;border-top:1px solid #eee;padding-top:10px}
+    .ticket{border:1px solid #eee;border-radius:10px;padding:12px;background:#fcfcfc;margin-bottom:10px}
+    .ticket-head{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+    .ticket-code{font-weight:bold;color:#111}
+    .ticket-datetime{color:var(--muted)}
+    .sel-list{list-style:none;padding-left:0;margin:8px 0}
+    .sel-list li{background:#fff;border:1px solid #eee;border-radius:8px;padding:8px;margin-bottom:6px}
+    .ticket-footer{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+    .badge{display:inline-block;background:#eef2ff;color:#1f2937;padding:2px 8px;border-radius:999px;font-size:12px;border:1px solid #e5e7eb}
+
+    .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);justify-content:center;align-items:center;padding:16px}
+    .modal-content{background:#fff;padding:20px;border-radius:12px;width:360px;max-width:95vw;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+    .modal-actions{display:flex;gap:10px}
+    .btn-secondary{background:#e5e7eb;color:#111}
+    .btn-secondary:hover{background:#d1d5db}
+
+    /* Preview */
+    #preview{
+      background:#bd2525;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+    .preview-card{
+      background:#c46b6b;
+      width:100%;
+      max-width:320px;
+      border-radius:12px;
+      padding:16px;
+      box-shadow:0 8px 24px rgba(0,0,0,.5);
+      text-align:center;
+    }
+    .preview-card img{
+      width:100%;
+      border-radius:10px;
+      display:block;
+    }
+    .preview-card h3{
+      margin:12px 0 10px;
+      font-size:18px;
+    }
+    .preview-card .preview-btn{
+      width:auto;
+      padding:10px 16px;
+      background:#ef4444;
+      border:none;
+      border-radius:8px;
+      color:#fff;
+      font-weight:bold;
+      cursor:pointer;
+    }
+    .preview-card .preview-btn:hover{ background:#dc2626; }
+    #app{ display:none; }
+  </style>
+</head>
+<body>
+
+<!-- Preview -->
+<section id="preview">
+  <div class="preview-card">
+    <img src="530626645_775786424954314_5870732166188401345_n.jpg" alt="La Velada del Año">
+    <img src="WhatsApp Image 2025-08-20 at 10.00.34 PM.jpeg" alt="CLASICO">
+    <img src="WhatsApp Image 2025-08-20 at 10.00.35 PM.jpeg" alt="DIBUJITOS">
+    <h3>🔥 La Velada del Año 🔥</h3>
+    <button class="preview-btn" onclick="goToApp()">APUESTA AQUÍ</button>
+  </div>
+</section>
+
+<!-- App -->
+<div id="app">
+  <header>APUESTAS SEMPREAVANTI - Apuestas de Boxeo</header>
+  <nav>
+    <a href="#">CASINO EN VIVO</a><a href="#">FOOTBALL STUDIO </a><a href="#">ROOLETTE</a><a href="#">Casino</a>
+  </nav>
+  <a href="#" onclick="showFootballStudio()">FOOTBALL STUDIO</a>
+
+  <div class="main-container">
+    <div id="football-game" style="display:none;">
+  <h2>🎴 Football Studio - Carta Mayor 🎴</h2>
+  <button onclick="playFootballStudio()">Jugar</button>
+  <p id="resultado"></p>
+</div>
+    <div class="eventos" id="eventos"></div>
+    
+    <aside class="sidebar">
+      <div class="saldo">Saldo: <strong id="saldo">S/ 2.50</strong></div>
+      <button onclick="abrirModal()">Recargar Saldo</button>
+      <hr style="border:none;border-top:1px solid #eee;margin:14px 0">
+      <h3 style="margin:6px 0 0">Cupón</h3>
+      <div class="meta">Selecciona una cuota para agregarla a tu cupón.</div>
+      <div id="cupon"></div>
+      <p class="meta">Cuota total: <strong id="cuotaTotal">0.00</strong></p>
+      <p class="meta">Posible ganancia: <strong id="ganancia">S/ 0.00</strong></p>
+      <label for="monto" class="meta">Monto (combinada):</label>
+      <input type="number" id="monto" placeholder="Ej. 50" min="1" step="1">
+      <button onclick="apostar()">Confirmar Apuesta</button>
+
+      <div id="historial">
+        <h4 style="margin:10px 0 6px">Historial</h4>
+        <div class="meta">Aquí verás tus cupones con código y fecha/hora.</div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Modal Recarga -->
+  <div class="modal" id="modalRecarga">
+    <div class="modal-content">
+      <h3 style="margin-top:0">Recargar Saldo</h3>
+      <input type="text" id="tarjeta" placeholder="Número de tarjeta (16 dígitos)">
+      <input type="text" id="fecha" placeholder="MM/AA">
+      <input type="text" id="cvv" placeholder="CVV (3 dígitos)">
+      <input type="number" id="montoRecarga" placeholder="Monto a recargar">
+      <div class="modal-actions" style="margin-top:10px">
+        <button onclick="procesarPago()">Recargar</button>
+        <button class="btn-secondary" onclick="cerrarModal()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function goToApp(){
+    document.getElementById('preview').style.display='none';
+    document.getElementById('app').style.display='block';
+  }
+
+  const PEN = new Intl.NumberFormat('es-PE',{style:'currency',currency:'PEN'});
+  const tz = 'America/Lima';
+
+  function nowLima(){
+    return new Date().toLocaleString('es-PE',{
+      timeZone: tz, dateStyle:'full', timeStyle:'short'
+    });
+  }
+  function generateBetCode(){
+    const d = new Date();
+    const ymd = new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'})
+                 .format(d).replace(/-/g,'');
+    const rnd = Math.random().toString(36).slice(2,8).toUpperCase();
+    return `HB-${ymd}-${rnd}`;
+  }
+
+  let saldo = 1000;
+  document.getElementById('saldo').textContent = PEN.format(saldo);
+
+  const eventos = [
+    { categoria: "Boxeo - Combate Estelar", peleadores: ["Marino", "Dairon"], cuotas: [2.12, 1.34] },
+    { categoria: "Boxeo - Combate Estelar",       peleadores: ["Juan Valiente", "Diego Chiroque"], cuotas: [1.52, 1.55] },
+    { categoria: "Boxeo - Combate Estelar",  peleadores: ["Christian", "Daniel Ordinola"],    cuotas: [1.81, 1.61] },
+    { categoria: "Boxeo - Combate Estelar",   peleadores: ["Plaga", "Joaquin"],                cuotas: [1.64, 1.72] },
+    { categoria: "Boxeo - Combate Estelar",   peleadores: ["Pinto", "Jorge"],                cuotas: [1.35, 1.65] },
+    { categoria: "Boxeo - Combate Estelar",   peleadores: ["Enrique Correa", "Luis Avila"],                cuotas: [1.45, 1.55] }
+   ];
+
+
+  const eventosDiv = document.getElementById('eventos');
+  const cuponDiv = document.getElementById('cupon');
+  const cuotaTotalSpan = document.getElementById('cuotaTotal');
+  const gananciaSpan = document.getElementById('ganancia');
+  const historialDiv = document.getElementById('historial');
+  const montoInput = document.getElementById('monto');
+
+  let seleccionadas = [];
+
+  eventos.forEach((evento, i) => {
+    const div = document.createElement('div');
+    div.className = 'evento';
+    div.innerHTML = `
+      <div class="evento-header">${evento.categoria}</div>
+      <div class="equipos">${evento.peleadores[0]} <span style="color:#9ca3af;font-weight:normal">vs</span> ${evento.peleadores[1]}</div>
+      <div class="cuotas">
+        <div class="cuota" onclick="seleccionar(${i},0)">${evento.peleadores[0]} (${evento.cuotas[0]})</div>
+        <div class="cuota" onclick="seleccionar(${i},1)">${evento.peleadores[1]} (${evento.cuotas[1]})</div>
+      </div>
+    `;
+    eventosDiv.appendChild(div);
+  });
+
+  window.seleccionar = function(eventoIndex, cuotaIndex){
+    const card = document.querySelectorAll('.evento')[eventoIndex];
+    card.querySelectorAll('.cuota').forEach(c=>c.classList.remove('selected'));
+    card.querySelectorAll('.cuota')[cuotaIndex].classList.add('selected');
+
+    seleccionadas[eventoIndex] = {
+      categoria: eventos[eventoIndex].categoria,
+      enfrentamiento: `${eventos[eventoIndex].peleadores[0]} vs ${eventos[eventoIndex].peleadores[1]}`,
+      peleador: eventos[eventoIndex].peleadores[cuotaIndex],
+      cuota: eventos[eventoIndex].cuotas[cuotaIndex]
+    };
+    actualizarCupon();
+  };
+
+  function actualizarCupon(){
+    cuponDiv.innerHTML = '';
+    const picks = seleccionadas.filter(Boolean);
+    let cuotaTotal = picks.length ? picks.reduce((acc,x)=>acc*x.cuota,1) : 0;
+
+    if (picks.length === 0){
+      cuponDiv.innerHTML = `<p>No hay selecciones en el cupón.</p>`;
+    } else {
+      for (const sel of picks){
+        const row = document.createElement('p');
+        row.innerHTML = `<strong>${sel.peleador}</strong> — ${sel.categoria}<br><span class="meta">${sel.enfrentamiento}</span> · Cuota: <strong>${sel.cuota.toFixed(2)}</strong>`;
+        cuponDiv.appendChild(row);
+      }
+    }
+    cuotaTotalSpan.textContent = cuotaTotal.toFixed(2);
+    const monto = parseFloat(montoInput.value)||0;
+    gananciaSpan.textContent = PEN.format(monto * (cuotaTotal||0)).replace('PEN','S/').trim();
+  }
+
+  montoInput.addEventListener('input', actualizarCupon);
+
+  window.apostar = function(){
+    const monto = parseFloat(montoInput.value);
+    const picks = seleccionadas.filter(Boolean);
+    const cuotaTotal = parseFloat(cuotaTotalSpan.textContent)||0;
+
+    if (!monto || monto<=0){ alert('Ingrese un monto válido'); return; }
+    if (picks.length===0){ alert('Seleccione al menos una apuesta'); return; }
+    if (monto > saldo){ alert('Saldo insuficiente'); return; }
+
+    const posibleGanancia = monto * cuotaTotal;
+    const code = generateBetCode();
+    const fechaHora = nowLima();
+
+    saldo -= monto;
+    document.getElementById('saldo').textContent = PEN.format(saldo);
+
+    const ticket = document.createElement('div');
+    ticket.className = 'ticket';
+    ticket.innerHTML = `
+      <div class="ticket-head">
+        <div class="ticket-code">Código: ${code} <span class="badge">Pendiente</span></div>
+        <div class="ticket-datetime">Lima — ${fechaHora}</div>
+      </div>
+      <ul class="sel-list">
+        ${picks.map(p => `
+          <li>
+            <div><strong>${p.peleador}</strong> @ ${p.cuota.toFixed(2)}</div>
+            <div class="meta">${p.categoria} · ${p.enfrentamiento}</div>
+          </li>
+        `).join('')}
+      </ul>
+      <div class="ticket-footer">
+        <div><span class="meta">Monto</span><br><strong>${PEN.format(monto).replace('PEN','S/').trim()}</strong></div>
+        <div><span class="meta">Cuota Total</span><br><strong>${cuotaTotal.toFixed(2)}</strong></div>
+        <div><span class="meta">Posible Ganancia</span><br><strong>${PEN.format(posibleGanancia).replace('PEN','S/').trim()}</strong></div>
+      </div>
+    `;
+    historialDiv.appendChild(ticket);
+
+    seleccionadas = [];
+    document.querySelectorAll('.cuota').forEach(c=>c.classList.remove('selected'));
+    cuponDiv.innerHTML = `<p>No hay selecciones en el cupón.</p>`;
+    cuotaTotalSpan.textContent = '0.00';
+    gananciaSpan.textContent = 'S/ 0.00';
+    montoInput.value = '';
+  };
+
+  window.abrirModal = ()=>{ document.getElementById('modalRecarga').style.display='flex'; };
+  window.cerrarModal = ()=>{ document.getElementById('modalRecarga').style.display='none'; };
+  window.procesarPago = ()=>{
+    const tarjeta = document.getElementById('tarjeta').value.trim();
+    const fecha = document.getElementById('fecha').value.trim();
+    const cvv = document.getElementById('cvv').value.trim();
+    const montoRecarga = parseFloat(document.getElementById('montoRecarga').value);
+
+    if(tarjeta.length!==16 || isNaN(tarjeta)){ alert('Número de tarjeta inválido'); return; }
+    if(!/^\d{2}\/\d{2}$/.test(fecha)){ alert('Fecha inválida (MM/AA)'); return; }
+    if(cvv.length!==3 || isNaN(cvv)){ alert('CVV inválido'); return; }
+    if(!montoRecarga || montoRecarga<=0){ alert('Monto inválido'); return; }
+
+    saldo += montoRecarga;
+    document.getElementById('saldo').textContent = PEN.format(saldo);
+    cerrarModal();
+    alert(`Recarga exitosa. Nuevo saldo: ${PEN.format(saldo).replace('PEN','S/').trim()}`);
+  };
+
+  cuponDiv.innerHTML = `<p>No hay selecciones en el cupón.</p>`;
+</script>
+<!-- FOOTBALL STUDIO -->
+<section id="football-studio" style="display: none;">
+  <h2>⚽ Football Studio - Carta Mayor</h2>
+  <p>Elige quién gana: Local o Visita.</p>
+
+  <div class="cards">
+    <div class="card" id="carta-local">🂠</div>
+    <div class="card" id="carta-visita">🂠</div>
+  </div>
+
+  <div class="buttons">
+    <button onclick="apostar('local')">Apostar Local</button>
+    <button onclick="apostar('visita')">Apostar Visita</button>
+  </div>
+
+  <p id="resultado"></p>
+</div>
+</div>
+</div><!-- ⬇️ Aquí pegas el JavaScript -->
+  <script>
+    function showFootballStudio() {
+      document.getElementById("eventos").style.display = "none";
+      document.getElementById("football-studio").style.display = "block";
+    }
+
+    function apostar(eleccion) {
+      const cartas = [
+        "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"
+      ];
+
+      const local = Math.floor(Math.random() * cartas.length);
+      const visita = Math.floor(Math.random() * cartas.length);
+
+      document.getElementById("carta-local").innerText = cartas[local];
+      document.getElementById("carta-visita").innerText = cartas[visita];
+
+      let ganador = "";
+      if (local > visita) ganador = "local";
+      else if (visita > local) ganador = "visita";
+      else ganador = "empate";
+
+      if (ganador === eleccion) {
+        document.getElementById("resultado").innerText = "✅ ¡Ganaste! (" + ganador + ")";
+      } else if (ganador === "empate") {
+        document.getElementById("resultado").innerText = "⚖️ ¡Empate!";
+      } else {
+        document.getElementById("resultado").innerText = "❌ Perdiste. Ganó " + ganador;
+      }
+    }
+  </script>
+</body>
+</html>
+</section>
+
+</body>
+</html>
+
